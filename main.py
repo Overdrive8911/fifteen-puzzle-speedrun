@@ -10,6 +10,10 @@ For local runs ``--input DIR --output DIR`` overrides those paths.
 import os
 import sys
 
+# The grader runs ``python3 -P -s``, which keeps the script's folder off the
+# import path, so the solver's modules are added here.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from search import solve
 
 
@@ -21,15 +25,17 @@ def read_boards(path):
 
 
 def main(argv):
-    in_path = "/input"
-    out_path = "/output"
+    # In the grader's container the two folders are mounted at /input and
+    # /output. A sandbox outside a container names them in the environment.
+    in_path = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    out_path = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     for i, arg in enumerate(argv):
         if arg == "--input" and i + 1 < len(argv):
             in_path = argv[i + 1]
         elif arg == "--output" and i + 1 < len(argv):
             out_path = argv[i + 1]
 
-    name = os.listdir(in_path)[0]
+    name = next(entry for entry in os.listdir(in_path) if entry.endswith(".in"))
     boards = read_boards(os.path.join(in_path, name))
 
     cache = {}
